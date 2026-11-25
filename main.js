@@ -20,12 +20,12 @@ const WORK = [
     en: "Card access, two-pass weighing read from the serial port, gate control, reports and a mobile API for an industrial site.",
     az: "Sənaye obyekti üçün kartla giriş, COM portdan iki mərhələli çəki, qapı idarəsi, hesabatlar və mobil API.",
     tags: ["C#", "WPF", "SQL Server", "MAUI"] },
-  { cat: "ai", repo: "orbita", glyph: "AI",
+  { cat: "ai", repo: "Korbelyn-Systems/orbita", glyph: "AI",
     title: "Orbita",
     en: "An AI marketing office: agents plan content, audit SEO, watch competitors and learn from results; Meta & Telegram channels.",
     az: "AI marketinq ofisi: agentlər kontent planlayır, SEO audit edir, rəqibləri izləyir və nəticələrdən öyrənir.",
     tags: ["Next.js", "Claude API", "Postgres", "Meta API"] },
-  { cat: "biz", repo: "sezryn", img: "assets/work/sezryn.jpg",
+  { cat: "biz", repo: "Korbelyn-Systems/sezryn", img: "assets/work/sezryn.jpg",
     title: "Sezryn Code Editor",
     en: "KORBELYN SYSTEMS product: a Windows code editor that finds mistakes while you type and fixes them in one key; 9 languages, notebooks, SQL Server.",
     az: "KORBELYN SYSTEMS məhsulu: yazarkən səhvi tapıb bir düymə ilə düzəldən Windows kod redaktoru; 9 dil, notebook, SQL Server.",
@@ -198,7 +198,7 @@ function renderGrid() {
     const cover = w.img
       ? `<img src="${w.img}" alt="${esc(w.title)} preview" loading="lazy">`
       : `<span class="glyph" aria-hidden="true">${esc(w.glyph || w.title[0])}</span>`;
-    return `<a class="card" href="${GH + w.repo}" target="_blank" rel="noopener" style="animation-delay:${Math.min(i, 8) * 40}ms">
+    return `<a class="card" href="${w.repo.includes("/") ? "https://github.com/" + w.repo : GH + w.repo}" target="_blank" rel="noopener" style="animation-delay:${Math.min(i, 8) * 40}ms">
       <div class="cover" style="--c:${color(w.cat)}">${cover}${w.badge ? `<span class="badge">${esc(w.badge[lang])}</span>` : ""}<span class="arrow" aria-hidden="true">↗</span></div>
       <div class="body"><span class="cat">${esc(c[lang])}</span><h3>${esc(w.title)}</h3><p>${esc(w[lang])}</p>
       <div class="tags">${w.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div></div></a>`;
