@@ -1,12 +1,21 @@
 const GH = "https://github.com/Dicapso/";
 
 const CATS = [
-  { id: "all", en: "All", az: "Hamısı" },
-  { id: "data", en: "Data & Analytics", az: "Data və Analitika", c: "#e7dcc6" },
-  { id: "biz", en: "Business Systems", az: "Biznes Sistemləri", c: "#dfe3d3" },
-  { id: "mobile", en: "Mobile Apps", az: "Mobil Tətbiqlər", c: "#ecd9cc" },
-  { id: "ai", en: "Automation & AI", az: "Avtomatlaşdırma və AI", c: "#d9e0e3" },
-  { id: "motion", en: "Motion & Video", az: "Motion və Video", c: "#e8d6dc" },
+  { id: "data", slug: "data", en: "Data & Analytics", az: "Data və Analitika", c: "#e7dcc6",
+    den: "SQL reports, ETL pipelines, Power BI and a 17-day end-to-end analytics series.",
+    daz: "SQL hesabatlar, ETL pipeline-lar, Power BI və 17 günlük tam analitika seriyası." },
+  { id: "biz", slug: "business", en: "Business Systems", az: "Biznes Sistemləri", c: "#dfe3d3",
+    den: "Desktop and web systems for real operations: weighbridge, ERP, CRM, 1C and a code editor.",
+    daz: "Real iş prosesləri üçün masaüstü və veb sistemlər: tərəzi, ERP, CRM, 1C və kod redaktoru." },
+  { id: "mobile", slug: "mobile", en: "Mobile Apps", az: "Mobil Tətbiqlər", c: "#ecd9cc",
+    den: "Android and React Native apps, from used-phone testing to budgets and language learning.",
+    daz: "İşlənmiş telefon yoxlamasından büdcəyə və dil öyrənməyə qədər Android və React Native tətbiqləri." },
+  { id: "ai", slug: "automation-ai", en: "Automation & AI", az: "Avtomatlaşdırma və AI", c: "#d9e0e3",
+    den: "AI agents, content pipelines, scrapers and system tools that take over the boring part.",
+    daz: "Darıxdırıcı hissəni öz üzərinə götürən AI agentlər, kontent pipeline-ları, scraper-lər və sistem alətləri." },
+  { id: "motion", slug: "motion", en: "Motion & Video", az: "Motion və Video", c: "#e8d6dc",
+    den: "Explainer and ad videos written as code with HTML, GSAP and AI voice-over.",
+    daz: "HTML, GSAP və AI səsləndirmə ilə kod kimi yazılan izah və reklam videoları." },
 ];
 
 const WORK = [
@@ -149,7 +158,8 @@ const T = {
     lede: "Dağınıq iş proseslərini aydın rəqəmlərə və işləyən alətlərə çevirirəm — GPS hesabatları və SQL analitikadan tərəzi proqramına, Android tətbiqlərinə və marketinq ofisini idarə edən AI agentlərə qədər.",
     ctaWork: "İşlərə bax", ctaCv: "CV yüklə",
     statA: "analitika layihəsi", statB: "tətbiq və alət", statC: "il İT və data sahəsində",
-    workTitle: "Seçilmiş işlər", workSub: "İşin nə etdiyinə görə qruplaşdırılıb. Hər kart ekran görüntüləri və arxitektura olan showcase reposunu açır.",
+    workTitle: "İşlər", workSub: "Kateqoriya seçin — hər biri öz səhifəsində açılır. Layihə kartları ekran görüntüləri və arxitektura olan showcase reposunu açır.",
+    backAll: "← Bütün kateqoriyalar", catKicker: "Kateqoriya", otherCats: "Digər kateqoriyalar",
     seriesKicker: "Data və Analitika · seriya", seriesTitle: "Gündəlik Data Analitika — 17 layihə",
     seriesSub: "Hər gün bir tam analiz, hər biri öz reposunda: biznes sualı, data keyfiyyəti, KPI-lar, icra olunmuş notebook və tövsiyələr cədvəli. Data sintetikdir və sabit seed ilə yaradılıb — hər rəqəm təkrarlana bilir.",
     aboutTitle: "Haqqımda",
@@ -174,40 +184,69 @@ const T = {
   },
 };
 
+const UI = {
+  en: { open: "View projects", projects: "projects", series: "+ 17-day series" },
+  az: { open: "Layihələrə bax", projects: "layihə", series: "+ 17 günlük seriya" },
+};
+
 let lang = "en";
-let cat = "all";
+const BASE = document.body.dataset.base || "";
+const PAGE_CAT = document.body.dataset.cat || "";
 const EN = {};
 document.querySelectorAll("[data-i18n]").forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+const itemsOf = id => WORK.filter(w => w.cat === id);
+const repoUrl = r => r.includes("/") ? "https://github.com/" + r : GH + r;
+const thumb = w => w.img
+  ? `<img src="${BASE + w.img}" alt="" loading="lazy">`
+  : `<span>${esc(w.glyph || w.title[0])}</span>`;
 
-function renderFilters() {
-  const box = document.getElementById("filters");
-  box.innerHTML = CATS.map(c => {
-    const n = c.id === "all" ? WORK.length + DAYS.length : WORK.filter(w => w.cat === c.id).length + (c.id === "data" ? DAYS.length : 0);
-    return `<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id === cat}">${esc(c[lang])}<span class="n">${n}</span></button>`;
+function renderCats() {
+  const box = $("cats");
+  if (!box) return;
+  box.innerHTML = CATS.map((c, i) => {
+    const items = itemsOf(c.id);
+    const tags = [...new Set(items.flatMap(w => w.tags))].slice(0, 5);
+    const extra = c.id === "data" ? ` <span class="plus">${esc(UI[lang].series)}</span>` : "";
+    return `<a class="cat-card" href="${BASE + c.slug}/" style="--c:${c.c};animation-delay:${i * 50}ms">
+      <div class="cat-cover">${items.slice(0, 4).map(w => `<span class="tile">${thumb(w)}</span>`).join("")}<span class="arrow" aria-hidden="true">→</span></div>
+      <div class="body">
+        <span class="cat">${items.length} ${esc(UI[lang].projects)}${extra}</span>
+        <h3>${esc(c[lang])}</h3>
+        <p>${esc(lang === "az" ? c.daz : c.den)}</p>
+        <div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+        <span class="go">${esc(UI[lang].open)} →</span>
+      </div></a>`;
   }).join("");
-  box.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { cat = b.dataset.cat; renderFilters(); renderGrid(); }));
 }
 
-function renderGrid() {
-  const items = WORK.filter(w => cat === "all" || w.cat === cat);
-  const color = id => (CATS.find(c => c.id === id) || {}).c;
-  document.getElementById("grid").innerHTML = items.map((w, i) => {
-    const c = CATS.find(x => x.id === w.cat);
+function renderCatPage() {
+  if (!PAGE_CAT) return;
+  const c = CATS.find(x => x.id === PAGE_CAT);
+  $("catTitle").textContent = c[lang];
+  $("catDesc").textContent = lang === "az" ? c.daz : c.den;
+  const items = itemsOf(c.id);
+  $("catCount").textContent = `${items.length} ${UI[lang].projects}`;
+  $("grid").innerHTML = items.map((w, i) => {
     const cover = w.img
-      ? `<img src="${w.img}" alt="${esc(w.title)} preview" loading="lazy">`
+      ? `<img src="${BASE + w.img}" alt="${esc(w.title)} preview" loading="lazy">`
       : `<span class="glyph" aria-hidden="true">${esc(w.glyph || w.title[0])}</span>`;
-    return `<a class="card" href="${w.repo.includes("/") ? "https://github.com/" + w.repo : GH + w.repo}" target="_blank" rel="noopener" style="animation-delay:${Math.min(i, 8) * 40}ms">
-      <div class="cover" style="--c:${color(w.cat)}">${cover}${w.badge ? `<span class="badge">${esc(w.badge[lang])}</span>` : ""}<span class="arrow" aria-hidden="true">↗</span></div>
+    return `<a class="card" href="${repoUrl(w.repo)}" target="_blank" rel="noopener" style="animation-delay:${Math.min(i, 8) * 40}ms">
+      <div class="cover" style="--c:${c.c}">${cover}${w.badge ? `<span class="badge">${esc(w.badge[lang])}</span>` : ""}<span class="arrow" aria-hidden="true">↗</span></div>
       <div class="body"><span class="cat">${esc(c[lang])}</span><h3>${esc(w.title)}</h3><p>${esc(w[lang])}</p>
       <div class="tags">${w.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div></div></a>`;
   }).join("");
-  document.getElementById("series").hidden = !(cat === "all" || cat === "data");
+  $("otherCats").innerHTML = CATS.filter(x => x.id !== c.id).map(x =>
+    `<a class="chip" href="${BASE + x.slug}/">${esc(x[lang])}<span class="n">${itemsOf(x.id).length}</span></a>`).join("");
+  document.title = `${c[lang]} — Tural Zamanlı (Dicapso)`;
 }
 
 function renderDays() {
-  document.getElementById("days").innerHTML = DAYS.map((d, i) =>
+  const box = $("days");
+  if (!box) return;
+  box.innerHTML = DAYS.map((d, i) =>
     `<li><a href="${GH + d[0]}" target="_blank" rel="noopener"><b>${String(i + 1).padStart(2, "0")}</b>${esc(lang === "az" ? d[2] : d[1])}</a></li>`).join("");
 }
 
@@ -220,7 +259,7 @@ function setLang(l) {
   });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   try { localStorage.setItem("lang", l); } catch (e) {}
-  renderFilters(); renderGrid(); renderDays();
+  renderCats(); renderCatPage(); renderDays();
 }
 
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
